@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>手邊借 HandiBox — Prototype V1</title>
+  <style>
+    :root {
+      --primary: #1A4D5C;
+      --primary-hover: #143D4A;
+      --accent: #247888;
+      --accent-soft: #EBF4F6;
+      --success: #267351;
+      --success-soft: #EAF6F0;
+      --warning: #C9822B;
+      --warning-soft: #FFF7EB;
+      --danger: #C24E3F;
+      --danger-soft: #FDF1EE;
+      --bg: #F3F6F9;
+      --surface: #FFFFFF;
+      --border: #E2E8EE;
+      --text: #132533;
+      --muted: #5A6E7F;
+      --shadow: 0 2px 10px rgba(19, 37, 51, 0.04);
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --max-w: 1280px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select { font-family: inherit; }
+
+    /* ===== 頂部極簡導覽列 (56px) ===== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: 56px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: var(--max-w);
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary);
+      cursor: pointer;
+      letter-spacing: 0.2px;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+    }
+
+    .status-dot-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid #B7E0CC;
+      background: var(--success-soft);
+      color: var(--success);
+      cursor: pointer;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    .tool-btn {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .tool-btn:hover, .tool-btn.open {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .tool-dropdown {
+      position: absolute;
+      top: 44px;
+      right: 0;
+      width: 196px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: 0 12px 30px rgba(19, 37, 51, 0.12);
+      padding: 6px;
+      z-index: 200;
+    }
+
+    .dd-item {
+      width: 100%;
+      text-align: left;
+      background: none;
+      border: none;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .dd-item:hover { background: var(--bg); }
+    .dd-item.danger { color: var(--danger); }
+    .dd-sep { height: 1px; background: var(--border); margin: 4px 0; }
+
+    /* ===== 主容器 ===== */
+    .container {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+    }
+
+    /* ===== 首頁 Hero 大標題區 ===== */
+    .hero {
+      padding: 18px 0 30px;
+      text-align: center;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: 48px;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: -0.5px;
+      line-height: 1.15;
+    }
+
+    .hero-sub {
+      margin: 10px 0 22px;
+      font-size: 16px;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .ai-bar {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 8px 6px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .ai-bar:focus-within { border-color: var(--primary); }
+
+    .ai-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 14.5px;
+      color: var(--text);
+      background: transparent;
+      min-width: 0;
+    }
+
+    .ai-chips {
+      margin-top: 12px;
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      font-size: 13px;
+      font-weight: 500;
+      padding: 5px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .chip:hover {
+      border-color: var(--accent);
+      color: var(--primary);
+    }
+
+    /* ===== 分類篩選列 ===== */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      font-size: 14px;
+      font-weight: 600;
+      padding: 7px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .station-label {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .station-label strong { color: var(--primary); }
+
+    /* ===== 首頁雙欄佈局 (左 68% / 右 32%) ===== */
+    .home-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 68%) minmax(280px, 32%);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .ai-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--success-soft);
+      border: 1px solid #B7E0CC;
+      color: var(--success);
+      border-radius: var(--radius-md);
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .tool-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: border-color 0.15s, transform 0.15s;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tool-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .tc-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .tc-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .tc-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .tc-meta {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .tc-price {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary);
+      padding-top: 10px;
+      border-top: 1px solid #EEF2F6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tc-price span {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    /* ===== 右側站點地圖 ===== */
+    .map-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 76px;
+    }
+
+    .map-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .map-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .map-svg-wrap {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #EDF3F7;
+    }
+
+    .pin-group { cursor: pointer; }
+
+    .st-list {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .st-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .st-row.active {
+      border-color: var(--primary);
+      background: var(--accent-soft);
+      color: var(--primary);
+    }
+
+    .st-row span {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    /* ===== 通用元件 ===== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 20px;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-block { width: 100%; }
+    .btn-sm { padding: 7px 14px; font-size: 13px; border-radius: 999px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-outline-danger { background: #fff; color: var(--danger); border: 1.5px solid var(--danger); }
+    .btn-outline-danger:hover:not(:disabled) { background: var(--danger-soft); }
+    .btn-ghost { background: var(--surface); color: var(--muted); border: 1px solid var(--border); }
+    .btn-ghost:hover:not(:disabled) { color: var(--text); border-color: #B8C4CF; }
+    .btn-link { background: none; border: none; color: var(--muted); font-size: 13px; cursor: pointer; text-decoration: underline; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .badge-accent { background: var(--accent-soft); color: var(--primary); border-color: #C7DCE3; }
+    .badge-success { background: var(--success-soft); color: var(--success); border-color: #B7E0CC; }
+    .badge-warning { background: var(--warning-soft); color: #9A5E14; border-color: #F0C78A; }
+
+    .surface-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: none;
+      border: none;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 4px 0;
+      margin-bottom: 18px;
+    }
+
+    .back-btn:hover { color: var(--primary); }
+
+    /* ===== 畫面 2：詳情頁 ===== */
+    .detail-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.85fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .detail-icon-stage {
+      height: 220px;
+      border-radius: 14px;
+      background: #F4F8FA;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      margin-bottom: 20px;
+    }
+
+    .detail-name {
+      font-size: 28px;
+      font-weight: 800;
+      margin: 0 0 12px;
+      color: var(--text);
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .fee-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 15px;
+    }
+
+    .fee-row:last-of-type { border-bottom: none; }
+    .fee-val { font-size: 20px; font-weight: 800; color: var(--text); }
+    .fee-note { display: block; font-size: 12px; color: var(--muted); text-align: right; margin-top: 2px; }
+
+    /* ===== 進度條 (截圖 3 & 4) ===== */
+    .steps-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+
+    .step-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .step-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #E2E8EE;
+      color: var(--muted);
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step-item.active { color: var(--primary); }
+    .step-item.active .step-dot { background: var(--primary); color: #fff; }
+    .step-item.done { color: var(--success); }
+    .step-item.done .step-dot { background: var(--success); color: #fff; }
+    .step-line { width: 32px; height: 2px; background: var(--border); }
+
+    /* ===== 畫面 3：智慧機櫃 ===== */
+    .locker-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(340px, 0.9fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .cabinet {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      background: #E6EDF2;
+      padding: 18px;
+      border-radius: 14px;
+      border: 1px solid #CFD9E2;
+    }
+
+    .cell {
+      height: 88px;
+      border-radius: 10px;
+      background: #FFFFFF;
+      border: 1.5px solid #D3DDE6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: var(--muted);
+      font-size: 14px;
+      transition: all 0.35s ease;
+    }
+
+    .cell.target {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      font-size: 16px;
+      box-shadow: 0 6px 16px rgba(26, 77, 92, 0.28);
+    }
+
+    .cell.target.opened {
+      background: var(--success-soft);
+      border: 2.5px solid var(--success);
+      color: var(--success);
+      transform: scale(0.96);
+    }
+
+    .big-code {
+      font-size: 52px;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: 1px;
+      line-height: 1.1;
+      margin: 8px 0 14px;
+    }
+
+    .big-timer {
+      font-size: 46px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary);
+      letter-spacing: 2px;
+      margin: 8px 0;
+    }
+
+    /* ===== 畫面 4：歸還驗收 ===== */
+    .return-card {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .st-cards-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .st-pick {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      background: var(--surface);
+    }
+
+    .st-pick.active {
+      border-color: var(--primary);
+      background: var(--accent-soft);
+      color: var(--primary);
+    }
+
+    .check-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 18px 0 24px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .check-item input {
+      width: 19px;
+      height: 19px;
+      accent-color: var(--primary);
+    }
+
+    .photo-drop {
+      border: 2px dashed #C7D4DF;
+      border-radius: 14px;
+      padding: 36px 20px;
+      text-align: center;
+      background: #F8FAFC;
+      margin: 16px 0;
+    }
+
+    .stars {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin: 14px 0 20px;
+    }
+
+    .star {
+      font-size: 32px;
+      background: none;
+      border: none;
+      color: #CBD5E1;
+      cursor: pointer;
+    }
+
+    .star.on { color: #F59E0B; }
+
+    /* ===== Modal ===== */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(19, 37, 51, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 300;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(19, 37, 51, 0.2);
+    }
+
+    .hidden { display: none !important; }
+    .mt-12 { margin-top: 12px; }
+    .mt-16 { margin-top: 16px; }
+    .mt-20 { margin-top: 20px; }
+    .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+    @media (max-width: 960px) {
+      .home-grid, .detail-grid, .locker-grid, .st-cards-3 { grid-template-columns: 1fr; }
+      .tools-grid { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 38px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 頂部極簡導覽列 (56px) -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" onclick="go('home')">
+        <div class="brand-mark">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+            <path d="m3.3 7 8.7 5 8.7-5M12 22V12"/>
+          </svg>
+        </div>
+        <span>HandiBox</span>
+      </div>
+
+      <div class="topbar-right">
+        <button type="button" class="status-dot-btn hidden" id="activeStatusBtn" onclick="goActive()">
+          <span class="dot"></span> 借用中
+        </button>
+        <button type="button" class="tool-btn" id="testToolBtn" onclick="toggleToolMenu()">測試工具 ▾</button>
+        <div class="tool-dropdown hidden" id="testToolMenu">
+          <button type="button" class="dd-item" onclick="jump(1)">首頁</button>
+          <button type="button" class="dd-item" onclick="jump(2)">詳情</button>
+          <button type="button" class="dd-item" onclick="jump(3)">開櫃</button>
+          <button type="button" class="dd-item" onclick="jump(4)">歸還</button>
+          <div class="dd-sep"></div>
+          <button type="button" class="dd-item" onclick="fastForward()">+30 分鐘</button>
+          <button type="button" class="dd-item danger" onclick="resetAll()">重設</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="app"></main>
+
+  <div class="backdrop hidden" id="modalBackdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal" id="modalContent"></div>
+  </div>
+
+  <script>
+    const STATIONS = [
+      { id: 'songyuan', name: '松園學生宿舍站', distance: 120, returnBox: 'B-02', x: 96, y: 122 },
+      { id: 'incubation', name: '育成中心廣場站', distance: 260, returnBox: 'B-04', x: 210, y: 66 },
+      { id: 'heping', name: '和平社區公園站', distance: 420, returnBox: 'A-04', x: 288, y: 130 }
+    ];
+
+    const CATEGORIES = ['全部', '修繕', '衣物', '搬運', '創作'];
+
+    const TOOLS = [
+      {
+        id: 'drill', name: '電動起子機組', cat: '修繕', stationId: 'songyuan', locker: 'A-03',
+        battery: '92%', stock: 2, rate2h: 60, overtime: 20, deposit: 300,
+        parts: ['起子本體', '充電器', '起子頭盒', '收納箱'],
+        keys: ['書架', '組裝', '家具', '螺絲', '起子', '修繕']
+      },
+      {
+        id: 'ruler', name: '捲尺與水平儀組', cat: '修繕', stationId: 'incubation', locker: 'A-02',
+        battery: '無需充電', stock: 3, rate2h: 40, overtime: 15, deposit: 200,
+        parts: ['5m 捲尺', '雷射水平儀', '防護袋'],
+        keys: ['量', '捲尺', '水平', '掛畫']
+      },
+      {
+        id: 'steam', name: '手持掛燙機', cat: '衣物', stationId: 'songyuan', locker: 'A-04',
+        battery: '滿電', stock: 1, rate2h: 50, overtime: 20, deposit: 300,
+        parts: ['掛燙機', '水杯', '防燙手套'],
+        keys: ['燙', '襯衫', '衣服', '面試', '皺']
+      },
+      {
+        id: 'lint', name: '充電式除毛球機', cat: '衣物', stationId: 'heping', locker: 'B-01',
+        battery: '85%', stock: 2, rate2h: 40, overtime: 15, deposit: 200,
+        parts: ['除毛球機', '清潔刷', 'USB 充電線'],
+        keys: ['毛球', '毛衣', '衣服']
+      },
+      {
+        id: 'cart', name: '輕量折疊手推車', cat: '搬運', stationId: 'incubation', locker: 'B-03',
+        battery: '無需充電', stock: 2, rate2h: 70, overtime: 25, deposit: 400,
+        parts: ['折疊手推車', '彈力固定繩'],
+        keys: ['搬', '搬家', '推車', '包裹', '紙箱']
+      },
+      {
+        id: 'glue', name: '迷你熱熔膠槍組', cat: '創作', stationId: 'songyuan', locker: 'B-01',
+        battery: '80%', stock: 2, rate2h: 40, overtime: 15, deposit: 200,
+        parts: ['熱熔膠槍', '膠條 x5', 'A4 切割墊'],
+        keys: ['熱熔膠', '模型', '手作', '黏']
+      },
+      {
+        id: 'light', name: '桌面補光燈腳架組', cat: '創作', stationId: 'heping', locker: 'A-01',
+        battery: '95%', stock: 1, rate2h: 80, overtime: 25, deposit: 500,
+        parts: ['補光燈', '伸縮腳架', '遙控器', '收納袋'],
+        keys: ['拍', '報告', '錄影', '補光', '腳架', '影片']
+      },
+      {
+        id: 'mic', name: '無線領夾式麥克風', cat: '創作', stationId: 'incubation', locker: 'B-02',
+        battery: '90%', stock: 2, rate2h: 70, overtime: 25, deposit: 500,
+        parts: ['發射器 x2', '接收器', '防風毛套', '充電盒'],
+        keys: ['麥克風', '錄音', '報告', '訪談', '收音']
+      }
+    ];
+
+    const LOCKER_CELLS = ['A-01', 'A-02', 'A-03', 'A-04', 'B-01', 'B-02', 'B-03', 'B-04'];
+
+    let state = initState();
+    let timer = null;
+
+    function initState() {
+      return {
+        page: 'home',
+        cat: '全部',
+        stationId: 'all',
+        aiQuery: '',
+        matchedId: null,
+        toolId: 'drill',
+        rental: null, // { toolId, opened, active, sec }
+        ret: null,    // { step, stationId, box, opened, checked:{}, photo:false, closed:true, issue:false, issueReason:'', rating:0 }
+        menuOpen: false
+      };
+    }
+
+    const getStation = id => STATIONS.find(s => s.id === id) || STATIONS[0];
+    const getTool = id => TOOLS.find(t => t.id === id) || TOOLS[0];
+
+    function iconSvg(id, size = 28) {
+      const m = {
+        drill: `<path d="M3 8h11a3 3 0 0 1 3 3v1a3 3 0 0 1-3 3H9l-1.5 5H4l1-5H3z"/><path d="M17 11h4M21 10v2"/>`,
+        ruler: `<path d="M21 7 7 21l-4-4L17 3z"/><path d="m14 6 2 2m-5 1 2 2m-5 1 2 2"/>`,
+        steam: `<path d="M9 11h6l2 9H7z"/><path d="M10 11V7a2 2 0 0 1 2-2h5l1 3h-5v3M6 4v3M3 6v2"/>`,
+        lint: `<circle cx="12" cy="9" r="5"/><path d="M9 14l-1 6h8l-1-6M10 9h.01M14 9h.01M12 7h.01"/>`,
+        cart: `<path d="M6 3v13h14M4 3h2"/><circle cx="9" cy="19" r="2"/><circle cx="17" cy="19" r="2"/><rect x="9" y="8" width="8" height="6" rx="1"/>`,
+        glue: `<path d="M4 9h12l3 2-3 2H9l-1 6H5l1-6H4zM19 11h2"/>`,
+        light: `<circle cx="12" cy="8" r="5"/><path d="M12 13v8M8 21l4-4 4 4"/>`,
+        mic: `<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/>`
+      };
+      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${m[id] || m.drill}</svg>`;
+    }
+
+    function fmtTime(sec) {
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    }
+
+    function calcFee(tool, sec) {
+      const extraH = sec <= 7200 ? 0 : Math.ceil((sec - 7200) / 3600);
+      return tool.rate2h + extraH * tool.overtime;
+    }
+
+    function startTicker() {
+      if (timer) clearInterval(timer);
+      timer = setInterval(() => {
+        if (state.rental && state.rental.active && state.page === 'locker') {
+          state.rental.sec += 1;
+          const tEl = document.getElementById('liveTimer');
+          const fEl = document.getElementById('liveFee');
+          if (tEl) tEl.textContent = fmtTime(state.rental.sec);
+          if (fEl) fEl.textContent = `$${calcFee(getTool(state.rental.toolId), state.rental.sec)}`;
+        }
+      }, 1000);
+    }
+
+    function syncTopbar() {
+      const btn = document.getElementById('activeStatusBtn');
+      btn.classList.toggle('hidden', !state.rental);
+      document.getElementById('testToolMenu').classList.toggle('hidden', !state.menuOpen);
+      document.getElementById('testToolBtn').classList.toggle('open', state.menuOpen);
+    }
+
+    function toggleToolMenu() {
+      state.menuOpen = !state.menuOpen;
+      syncTopbar();
+    }
+
+    document.addEventListener('click', e => {
+      if (state.menuOpen && !e.target.closest('.topbar-right')) {
+        state.menuOpen = false;
+        syncTopbar();
+      }
+    });
+
+    function go(page) {
+      state.page = page;
+      state.menuOpen = false;
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goActive() {
+      if (!state.rental) return;
+      go(state.ret ? 'return' : 'locker');
+    }
+
+    function jump(n) {
+      state.menuOpen = false;
+      if (n === 1) return go('home');
+      if (n === 2) return go('detail');
+      if (n === 3) {
+        if (!state.rental) state.rental = { toolId: state.toolId, opened: false, active: false, sec: 0 };
+        startTicker();
+        return go('locker');
+      }
+      if (n === 4) {
+        if (!state.rental) state.rental = { toolId: state.toolId, opened: true, active: true, sec: 3600 };
+        const st = getStation(getTool(state.rental.toolId).stationId);
+        state.ret = { step: 1, stationId: st.id, box: st.returnBox, opened: false, checked: {}, photo: false, closed: true, issue: false, issueReason: '', rating: 0 };
+        return go('return');
+      }
+    }
+
+    function fastForward() {
+      state.menuOpen = false;
+      if (!state.rental) state.rental = { toolId: state.toolId, opened: true, active: true, sec: 0 };
+      state.rental.active = true;
+      state.rental.sec += 1800;
+      render();
+    }
+
+    function resetAll() {
+      if (timer) clearInterval(timer);
+      state = initState();
+      closeModal();
+      render();
+    }
+
+    function render() {
+      syncTopbar();
+      const el = document.getElementById('app');
+      if (state.page === 'home') el.innerHTML = viewHome();
+      else if (state.page === 'detail') el.innerHTML = viewDetail();
+      else if (state.page === 'locker') el.innerHTML = viewLocker();
+      else if (state.page === 'return') el.innerHTML = viewReturn();
+    }
+
+    /* ===== 截圖 1｜首頁 ===== */
+    function viewHome() {
+      const list = TOOLS.filter(t => {
+        if (state.matchedId) return t.id === state.matchedId;
+        if (state.cat !== '全部' && t.cat !== state.cat) return false;
+        if (state.stationId !== 'all' && t.stationId !== state.stationId) return false;
+        return true;
+      });
+      const stLabel = state.stationId === 'all' ? '全部站點' : getStation(state.stationId).name;
+
+      return `
+        <section class="hero">
+          <h1>手邊借 HandiBox</h1>
+          <p class="hero-sub">社區與校園生活工具自助共享站</p>
+          <div class="ai-bar">
+            <input class="ai-input" id="aiInput" placeholder="輸入需求，如：組書架、燙襯衫" value="${state.aiQuery}" onkeydown="if(event.key==='Enter') runAi()" />
+            <button type="button" class="btn btn-primary btn-sm" onclick="runAi()">找工具</button>
+          </div>
+          <div class="ai-chips">
+            <button type="button" class="chip" onclick="quickAi('組書架')">組書架</button>
+            <button type="button" class="chip" onclick="quickAi('燙衣服')">燙衣服</button>
+            <button type="button" class="chip" onclick="quickAi('拍報告')">拍報告</button>
+          </div>
+        </section>
+
+        <div class="filter-bar">
+          <div class="tabs">
+            ${CATEGORIES.map(c => `<button type="button" class="tab ${state.cat===c && !state.matchedId ? 'active' : ''}" onclick="setCat('${c}')">${c}</button>`).join('')}
+          </div>
+          <div class="station-label">目前站點：<strong>${stLabel}</strong></div>
+        </div>
+
+        <div class="home-grid">
+          <div>
+            ${state.matchedId ? `
+              <div class="ai-banner">
+                <span>已配對：${getTool(state.matchedId).name}</span>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="clearAi()">清除</button>
+              </div>
+            ` : ''}
+            <div class="tools-grid">
+              ${list.map(t => {
+                const st = getStation(t.stationId);
+                return `
+                  <article class="tool-card" onclick="openTool('${t.id}')">
+                    <div class="tc-head">
+                      <div class="tc-icon">${iconSvg(t.id, 28)}</div>
+                      <div>
+                        <h3 class="tc-title">${t.name}</h3>
+                        <div class="tc-meta">${st.name} ${st.distance}m</div>
+                      </div>
+                    </div>
+                    <div class="tc-meta">${t.battery} ・ 剩 ${t.stock}</div>
+                    <div class="tc-price">前 2h $${t.rate2h} <span>押金 $${t.deposit}</span></div>
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <aside class="map-card">
+            <div class="map-head">
+              <span class="map-title">站點地圖</span>
+              <button type="button" class="chip" style="padding:3px 10px;font-size:12px;" onclick="setStation('all')">全部站點</button>
+            </div>
+            <div class="map-svg-wrap">
+              <svg viewBox="0 0 360 175" width="100%" height="175" style="display:block;">
+                <path d="M0 50 H360 M0 120 H360 M110 0 V175 M240 0 V175" stroke="#fff" stroke-width="9"/>
+                ${STATIONS.map(s => {
+                  const act = state.stationId === s.id;
+                  return `
+                    <g class="pin-group" onclick="setStation('${s.id}')">
+                      <circle cx="${s.x}" cy="${s.y}" r="${act?13:9}" fill="${act?'#1A4D5C':'#247888'}" stroke="#fff" stroke-width="2.5"/>
+                      <rect x="${s.x-44}" y="${s.y-34}" width="88" height="20" rx="10" fill="${act?'#1A4D5C':'#fff'}" stroke="#247888" stroke-width="1"/>
+                      <text x="${s.x}" y="${s.y-20.5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${act?'#fff':'#132533'}">${s.name}</text>
+                    </g>
+                  `;
+                }).join('')}
+              </svg>
+            </div>
+            <div class="st-list">
+              ${STATIONS.map(s => `
+                <div class="st-row ${state.stationId===s.id?'active':''}" onclick="setStation('${s.id}')">
+                  ${s.name} <span>${s.distance}m</span>
+                </div>
+              `).join('')}
+            </div>
+          </aside>
+        </div>
+      `;
+    }
+
+    /* ===== 截圖 2｜詳情頁 ===== */
+    function viewDetail() {
+      const t = getTool(state.toolId);
+      const st = getStation(t.stationId);
+      return `
+        <button type="button" class="back-btn" onclick="go('home')">← 返回</button>
+        <div class="detail-grid">
+          <div class="surface-card">
+            <div class="detail-icon-stage">${iconSvg(t.id, 92)}</div>
+            <h1 class="detail-name">${t.name}</h1>
+            <div class="pill-row">
+              <span class="badge badge-accent">${st.name}</span>
+              <span class="badge">${t.battery}</span>
+              <span class="badge badge-success">剩 ${t.stock}</span>
+            </div>
+            <div style="font-size:13.5px;font-weight:700;color:var(--muted);margin-bottom:10px;">配件清單</div>
+            <div class="pill-row" style="margin-bottom:0;">
+              ${t.parts.map(p => `<span class="badge">${p}</span>`).join('')}
+            </div>
+          </div>
+
+          <div class="surface-card">
+            <div class="fee-row">
+              <span>前 2 小時</span>
+              <span class="fee-val">NT$${t.rate2h}</span>
+            </div>
+            <div class="fee-row">
+              <span>逾時</span>
+              <span class="fee-val">NT$${t.overtime} / h</span>
+            </div>
+            <div class="fee-row">
+              <span>押金預授權</span>
+              <div>
+                <span class="fee-val">NT$${t.deposit}</span>
+                <span class="fee-note">非實扣，歸還後解除</span>
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary btn-block mt-20" onclick="startBorrow('${t.id}')">立即借用</button>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ===== 截圖 3｜開櫃、檢查與借用中 ===== */
+    function viewLocker() {
+      const r = state.rental || { toolId: state.toolId, opened: false, active: false, sec: 0 };
+      const t = getTool(r.toolId);
+      const step = r.active ? 3 : (r.opened ? 2 : 1);
+
+      return `
+        <div class="steps-bar">
+          <div class="step-item ${step>1?'done':(step===1?'active':'')}"><span class="step-dot">${step>1?'✓':'1'}</span>開櫃</div>
+          <div class="step-line"></div>
+          <div class="step-item ${step>2?'done':(step===2?'active':'')}"><span class="step-dot">${step>2?'✓':'2'}</span>檢查</div>
+          <div class="step-line"></div>
+          <div class="step-item ${step===3?'active':''}"><span class="step-dot">3</span>借用中</div>
+        </div>
+
+        <div class="locker-grid">
+          <div class="surface-card">
+            <div style="font-size:14px;font-weight:700;color:var(--muted);margin-bottom:14px;">${getStation(t.stationId).name}</div>
+            <div class="cabinet">
+              ${LOCKER_CELLS.map(c => {
+                const isTarget = c === t.locker;
+                const cls = isTarget ? (r.opened ? 'cell target opened' : 'cell target') : 'cell';
+                return `<div class="${cls}">${c}${isTarget && r.opened ? '<div style="font-size:11px;margin-top:4px;">已開啟</div>' : ''}</div>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="surface-card" style="text-align:center;">
+            ${!r.opened ? `
+              <span class="badge badge-accent">押金已預授權</span>
+              <div class="big-code">${t.locker}</div>
+              <button type="button" class="btn btn-primary btn-block mt-16" onclick="openDoor()">模擬開啟櫃門</button>
+            ` : (!r.active ? `
+              <span class="badge badge-success">${t.locker} 已開啟</span>
+              <h2 style="margin:14px 0 12px;font-size:20px;">${t.name}</h2>
+              <div class="pill-row" style="justify-content:center;">
+                ${t.parts.map(p => `<span class="badge">${p}</span>`).join('')}
+              </div>
+              <button type="button" class="btn btn-success btn-block mt-12" onclick="confirmStart()">外觀配件正常，開始借用</button>
+              <button type="button" class="btn btn-outline-danger btn-block mt-12" onclick="openDefectModal()">回報瑕疵</button>
+            ` : `
+              <span class="badge badge-success">${t.locker} 借用中</span>
+              <div class="big-timer" id="liveTimer">${fmtTime(r.sec)}</div>
+              <div style="font-size:20px;font-weight:800;color:var(--muted);margin-bottom:20px;">預估 <span id="liveFee" style="color:var(--text);">$${calcFee(t, r.sec)}</span></div>
+              <button type="button" class="btn btn-primary btn-block" onclick="openReturnFlow()">我要歸還</button>
+              <button type="button" class="btn-link mt-12" onclick="openDefectModal()">異常回報</button>
+            `)}
+          </div>
+        </div>
+      `;
+    }
+
+    /* ===== 截圖 4｜歸還驗收 ===== */
+    function viewReturn() {
+      const rf = state.ret;
+      const t = getTool(state.rental.toolId);
+      const allChecked = t.parts.every((_, i) => !!rf.checked[i]);
+      const fee = calcFee(t, state.rental.sec);
+      const names = ['選空櫃', '清點配件', '拍照存證', '完成結算'];
+
+      const bar = `
+        <div class="steps-bar">
+          ${names.map((n, i) => {
+            const idx = i + 1;
+            const cls = rf.step > idx ? 'done' : (rf.step === idx ? 'active' : '');
+            return `${i>0?'<div class="step-line"></div>':''}<div class="step-item ${cls}"><span class="step-dot">${rf.step>idx?'✓':idx}</span>${n}</div>`;
+          }).join('')}
+        </div>
+      `;
+
+      if (rf.step === 1) {
+        return `${bar}
+          <div class="surface-card return-card">
+            <div class="st-cards-3">
+              ${STATIONS.map(s => `
+                <div class="st-pick ${rf.stationId===s.id?'active':''}" onclick="pickRetStation('${s.id}')">
+                  <div style="font-weight:700;font-size:15px;">${s.name}</div>
+                  <div style="font-size:13px;color:var(--muted);margin-top:4px;">空櫃 ${s.returnBox}</div>
+                </div>
+              `).join('')}
+            </div>
+            <button type="button" class="btn btn-primary btn-block" onclick="state.ret.opened=true;state.ret.step=2;render();">開啟空櫃 ${rf.box}</button>
+          </div>
+        `;
+      }
+
+      if (rf.step === 2) {
+        return `${bar}
+          <div class="surface-card return-card">
+            <div style="font-size:16px;font-weight:700;">清點配件・${rf.box}</div>
+            <div class="check-list">
+              ${t.parts.map((p, i) => `
+                <label class="check-item">
+                  <input type="checkbox" ${rf.checked[i]?'checked':''} onchange="state.ret.checked[${i}]=this.checked;render();" />
+                  <span>${p}</span>
+                </label>
+              `).join('')}
+            </div>
+            <div class="flex-between">
+              <button type="button" class="btn btn-outline-danger" onclick="openReturnIssueModal()">缺件／故障</button>
+              <button type="button" class="btn btn-primary" ${allChecked?'':'disabled'} onclick="state.ret.step=3;render();">下一步</button>
+            </div>
+          </div>
+        `;
+      }
+
+      if (rf.step === 3) {
+        return `${bar}
+          <div class="surface-card return-card">
+            <div class="photo-drop">
+              ${rf.photo ? `
+                <svg width="260" height="120" viewBox="0 0 260 120" style="border-radius:10px;border:1px solid #C7DCE3;background:#EBF4F6;">
+                  <rect x="70" y="25" width="120" height="70" rx="10" fill="#1A4D5C"/>
+                  <text x="130" y="65" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${rf.box} 已存證</text>
+                </svg>
+              ` : `
+                <button type="button" class="btn btn-ghost" onclick="state.ret.photo=true;render();">模擬拍照</button>
+              `}
+            </div>
+            <div class="flex-between mt-16">
+              <label style="display:inline-flex;align-items:center;gap:8px;font-weight:600;cursor:pointer;">
+                <input type="checkbox" ${rf.closed?'checked':''} onchange="state.ret.closed=this.checked;render();" style="width:18px;height:18px;accent-color:var(--primary);" />
+                已關門
+              </label>
+              <button type="button" class="btn btn-success" ${rf.photo && rf.closed ? '' : 'disabled'} onclick="finishReturn()">送出歸還</button>
+            </div>
+          </div>
+        `;
+      }
+
+      // 步驟 4：結算
+      const isIssue = rf.issue;
+      return `${bar}
+        <div class="surface-card return-card" style="text-align:center;">
+          <div style="width:60px;height:60px;border-radius:50%;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;background:${isIssue?'var(--warning-soft)':'var(--success-soft)'};color:${isIssue?'var(--warning)':'var(--success)'};">
+            ${isIssue ? '!' : '✓'}
+          </div>
+          <h2 style="margin:0 0 10px;font-size:26px;">${isIssue ? '已通報異常' : '歸還完成'}</h2>
+          <span class="badge ${isIssue?'badge-warning':'badge-success'}" style="font-size:15px;padding:6px 16px;">
+            ${isIssue ? `押金 NT$${t.deposit} 人工複核中` : `押金 NT$${t.deposit} 已解除`}
+          </span>
+
+          <div style="max-width:360px;margin:24px auto 12px;text-align:left;">
+            <div class="fee-row"><span>借用時長</span><strong>${fmtTime(state.rental.sec)}</strong></div>
+            <div class="fee-row"><span>實付租金</span><strong>NT$${fee}</strong></div>
+          </div>
+
+          ${!isIssue ? `
+            <div class="stars">
+              ${[1,2,3,4,5].map(n => `<button type="button" class="star ${rf.rating>=n?'on':''}" onclick="state.ret.rating=${n};render();">★</button>`).join('')}
+            </div>
+          ` : ''}
+
+          <button type="button" class="btn btn-primary btn-block mt-16" onclick="resetAll()">返回首頁</button>
+        </div>
+      `;
+    }
+
+    /* ===== 互動邏輯 ===== */
+    function setCat(c) { state.cat = c; state.matchedId = null; render(); }
+    function setStation(id) { state.stationId = id; state.matchedId = null; render(); }
+    function openTool(id) { state.toolId = id; go('detail'); }
+
+    function quickAi(q) {
+      state.aiQuery = q;
+      runAi();
+    }
+
+    function runAi() {
+      const inp = document.getElementById('aiInput');
+      const q = (inp ? inp.value : state.aiQuery).trim();
+      state.aiQuery = q;
+      if (!q) { state.matchedId = null; return render(); }
+      const hit = TOOLS.find(t => t.name.includes(q) || t.keys.some(k => q.includes(k)));
+      state.matchedId = hit ? hit.id : 'drill';
+      render();
+    }
+
+    function clearAi() {
+      state.aiQuery = '';
+      state.matchedId = null;
+      render();
+    }
+
+    function startBorrow(id) {
+      state.rental = { toolId: id, opened: false, active: false, sec: 0 };
+      state.ret = null;
+      startTicker();
+      go('locker');
+    }
+
+    function openDoor() {
+      state.rental.opened = true;
+      render();
+    }
+
+    function confirmStart() {
+      state.rental.active = true;
+      render();
+    }
+
+    function openReturnFlow() {
+      const st = getStation(getTool(state.rental.toolId).stationId);
+      state.ret = { step: 1, stationId: st.id, box: st.returnBox, opened: false, checked: {}, photo: false, closed: true, issue: false, issueReason: '', rating: 0 };
+      go('return');
+    }
+
+    function pickRetStation(id) {
+      const st = getStation(id);
+      state.ret.stationId = id;
+      state.ret.box = st.returnBox;
+      render();
+    }
+
+    function finishReturn() {
+      if (timer) clearInterval(timer);
+      state.ret.step = 4;
+      render();
+    }
+
+    /* ===== Modal ===== */
+    function openModal(html) {
+      document.getElementById('modalContent').innerHTML = html;
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.add('hidden');
+    }
+
+    function openDefectModal() {
+      openModal(`
+        <h3 style="margin:0 0 14px;font-size:18px;">回報瑕疵</h3>
+        <div class="pill-row">
+          <button type="button" class="chip" onclick="this.style.borderColor='#C24E3F'">缺件</button>
+          <button type="button" class="chip" onclick="this.style.borderColor='#C24E3F'">損壞</button>
+          <button type="button" class="chip" onclick="this.style.borderColor='#C24E3F'">髒污</button>
+        </div>
+        <button type="button" class="btn btn-ghost btn-block" onclick="this.textContent='已模擬拍照'">模擬拍照</button>
+        <div class="flex-between mt-16">
+          <button type="button" class="btn btn-ghost" onclick="closeModal()">取消</button>
+          <button type="button" class="btn btn-outline-danger" onclick="cancelAndSwap()">免責取消並換櫃</button>
+        </div>
+      `);
+    }
+
+    function cancelAndSwap() {
+      if (timer) clearInterval(timer);
+      state.rental = null;
+      closeModal();
+      go('home');
+    }
+
+    function openReturnIssueModal() {
+      openModal(`
+        <h3 style="margin:0 0 14px;font-size:18px;">缺件／故障</h3>
+        <div class="pill-row">
+          <button type="button" class="chip" onclick="state.ret.issueReason='缺件';this.style.borderColor='#C24E3F'">缺件</button>
+          <button type="button" class="chip" onclick="state.ret.issueReason='故障';this.style.borderColor='#C24E3F'">故障</button>
+        </div>
+        <button type="button" class="btn btn-ghost btn-block" onclick="this.textContent='已模擬拍照'">模擬拍照</button>
+        <div class="flex-between mt-16">
+          <button type="button" class="btn btn-ghost" onclick="closeModal()">取消</button>
+          <button type="button" class="btn btn-primary" onclick="submitReturnIssue()">送出</button>
+        </div>
+      `);
+    }
+
+    function submitReturnIssue() {
+      if (timer) clearInterval(timer);
+      state.ret.issue = true;
+      state.ret.step = 4;
+      closeModal();
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
